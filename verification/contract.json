@@ -1,0 +1,8 @@
+{
+  "scope": "三任务结构化等待，按提交顺序返回整数，整体超时后取消。结果只可取走一次。",
+  "domain": "三项完成标记的全部组合及逐项重复领取。异步超时仅做端到端测试。",
+  "mutant": [
+    "    if r.taken[i] { return \"already delivered\"; } return \"\";",
+    "    if !r.taken[i] { return \"already delivered\"; } return \"\";"
+  ]
+}
