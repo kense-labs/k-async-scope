@@ -23,5 +23,9 @@ async fn main() {
     assert(async_scope::sf_enter(sf, "manifest/a", c3) == 1 && c3 != c1);
     assert(async_scope::sf_complete(sf, c1, w) && w == 2);
     assert(async_scope::sf_complete(sf, c3, w) && w == 1);
+    assert(!async_scope::sf_complete(sf, 999999, w) && !async_scope::sf_forget(sf, "missing"));
+    var full = async_scope::SingleFlight { .. }; var cid: i64 = 0;
+    for i in 32 { assert(async_scope::sf_enter(full, str("k", i), cid) == 1); }
+    assert(async_scope::sf_enter(full, "k32", cid) == -1);
     print("E2E OK");
 }
