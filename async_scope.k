@@ -12,11 +12,11 @@ async fn join_all(a: task<i64>, b: task<i64>, c: task<i64>, ms: i64) -> Results 
     let r, ok = await tasks::timeout(gather(a, b, c), max(ms, 0));
     if !ok { return Results { .. }; } return r;
 }
-fn scope_diagnostic(r: Results&, i: i64) -> const u8[:] {
+inline fn scope_diagnostic(r: Results&, i: i64) -> const u8[:] {
     if !r.ready || i < 0 || i >= 3 { return "not available"; }
     if r.taken[i] { return "already delivered"; } return "";
 }
-fn take(r: Results&, i: i64) -> i64, bool {
+inline fn take(r: Results&, i: i64) -> i64, bool {
     if scope_diagnostic(r, i).len != 0 { return 0, false; }
     r.taken[i] = true; return r.values[i], true;
 }
@@ -29,22 +29,22 @@ struct ErrGroup {
     canceled:  bool = false,
     done:      bool = false,
 }
-fn eg_init(limit: i64) -> ErrGroup {
+inline fn eg_init(limit: i64) -> ErrGroup {
     return ErrGroup { limit: if limit < 0 { 0 } else { limit }, .. };
 }
-fn eg_try_go(g: ErrGroup&) -> bool {
+inline fn eg_try_go(g: ErrGroup&) -> bool {
     if g.done { return false; }
     if g.limit > 0 && g.active >= g.limit { return false; }
     g.active += 1;
     return true;
 }
-fn eg_finish(g: ErrGroup&, rc: i64) -> bool {
+inline fn eg_finish(g: ErrGroup&, rc: i64) -> bool {
     if g.active <= 0 { return false; }
     g.active -= 1;
     if rc != 0 && g.first_err == 0 { g.first_err = rc; g.canceled = true; }
     return true;
 }
-fn eg_wait(g: ErrGroup&, err_out: i64&) -> bool {
+inline fn eg_wait(g: ErrGroup&, err_out: i64&) -> bool {
     if g.active != 0 { return false; }
     g.done = true;
     err_out = g.first_err;
@@ -64,7 +64,7 @@ struct SingleFlight {
     next_id: i64            = 1,
 }
 // Returns: 1=LEADER, 2=SHARED, -1=invalid or full.
-fn sf_enter(sf: SingleFlight&, key: const u8[:], call_id_out: i64&) -> i64 {
+inline fn sf_enter(sf: SingleFlight&, key: const u8[:], call_id_out: i64&) -> i64 {
     if key.len == 0 || key.len > 128 { return -1; }
     for i in 32 {
         if sf.slots[i].active && !sf.slots[i].detached && sf.slots[i].key[..] == key {
@@ -83,7 +83,7 @@ fn sf_enter(sf: SingleFlight&, key: const u8[:], call_id_out: i64&) -> i64 {
     }
     return -1;
 }
-fn sf_complete(sf: SingleFlight&, call_id: i64, waiters_out: i64&) -> bool {
+inline fn sf_complete(sf: SingleFlight&, call_id: i64, waiters_out: i64&) -> bool {
     if call_id <= 0 { return false; }
     for i in 32 {
         if sf.slots[i].active && sf.slots[i].call_id == call_id {
@@ -94,7 +94,7 @@ fn sf_complete(sf: SingleFlight&, call_id: i64, waiters_out: i64&) -> bool {
     }
     return false;
 }
-fn sf_forget(sf: SingleFlight&, key: const u8[:]) -> bool {
+inline fn sf_forget(sf: SingleFlight&, key: const u8[:]) -> bool {
     if key.len == 0 || key.len > 128 { return false; }
     for i in 32 {
         if sf.slots[i].active && !sf.slots[i].detached && sf.slots[i].key[..] == key {
