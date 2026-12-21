@@ -20,7 +20,7 @@ English | [简体中文](README.zh-CN.md)
 Install via the K package manager (`k >= 0.8.5`) with SemVer range resolution:
 
 ```sh
-k add kense-labs/k-async-scope --version "^0.2.2"
+k add kense-labs/k-async-scope --version "^0.3.0"
 k lock
 k audit
 ```

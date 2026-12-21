@@ -2,6 +2,12 @@
 
 All notable changes to `k-async-scope` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.3.0] - 2026-12-21
+
+### Added
+- Added `remaining`, `eg_cancel`, `eg_is_canceled`, `eg_active`, `sf_in_flight`, and `sf_reset` to `async_scope`.
+- Optimized `sf_enter` to single-pass scan and `sf_complete` to avoid zeroing unused key buffers.
+
 ## [0.2.2] - 2026-12-21
 
 ### Performance & Verification
